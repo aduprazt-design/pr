@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entretien de développement — Alpineo</title>
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── TOKENS ── */
+:root{
+  --ink:#18181B;--ink2:#52525B;--ink3:#A1A1AA;
+  --paper:#FAFAFA;--surface:#FFFFFF;
+  --line:#E4E4E7;--line2:#D4D4D8;
+  --blue:#2563EB;--blue-dim:#EFF6FF;
+  --green:#059669;--green-dim:#ECFDF5;
+  --amber:#D97706;--amber-dim:#FFFBEB;
+  --red:#DC2626;--red-dim:#FEF2F2;
+  --violet:#7C3AED;--violet-dim:#F5F3FF;
+  --r:10px;--rmd:14px;
+  --sh:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── PAGE SHELL ── */
+.page{max-width:780px;margin:0 auto;padding:32px 24px 80px}
+
+/* ── DOC HEADER ── */
+.doc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding-bottom:24px;border-bottom:2px solid var(--blue);margin-bottom:32px}
+.doc-brand{display:flex;flex-direction:column;gap:3px}
+.doc-title{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+.doc-sub{font-size:12px;color:var(--ink3);font-weight:500}
+.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:280px}
+.meta-field{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em}
+.meta-input{border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px;font-family:inherit;color:var(--ink);background:var(--surface);transition:border-color .15s}
+.meta-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+select.meta-input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6' fill='none' stroke='%23A1A1AA' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+
+/* ── SECTION ── */
+.section{margin-bottom:28px}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.section-icon{font-size:18px;line-height:1}
+.section-title{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.section-count{font-size:11px;font-weight:600;color:var(--ink3);background:var(--line);padding:2px 8px;border-radius:20px}
+.section-add{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border:1.5px dashed var(--line2);border-radius:20px;font-size:11px;font-weight:600;color:var(--ink3);cursor:pointer;background:transparent;transition:.15s;font-family:inherit}
+.section-add:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+
+/* ── MÉTÉO ── */
+.meteo-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rmd);padding:18px 20px;margin-bottom:28px;box-shadow:var(--sh)}
+.meteo-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:12px}
+.mood-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mood-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;transition:.15s;min-width:80px;font-family:inherit}
+.mood-btn:hover{background:var(--surface);border-color:var(--line2)}
+.mood-btn.sel{border-color:var(--blue);background:var(--blue-dim);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.mood-emoji{font-size:22px}
+.mood-label{font-size:10px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.meteo-textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;font-family:inherit;color:var(--ink);resize:vertical;min-height:72px;transition:border-color .15s;background:var(--surface)}
+.meteo-textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+
+/* ── OBJECTIF CARD ── */
+.obj-wrap{border:1.5px solid;border-radius:var(--rmd);overflow:hidden;margin-bottom:10px;box-shadow:var(--sh)}
+.obj-head{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none}
+.obj-head:hover{filter:brightness(.98)}
+.obj-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.obj-title-inp{border:none;background:transparent;font-size:13px;font-weight:700;color:var(--ink);flex:1;outline:none;font-family:inherit;cursor:text;min-width:0}
+.cat-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap}
+.status-sel{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1.5px solid transparent;cursor:pointer;font-family:inherit;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5' fill='none' stroke='currentColor' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;padding-right:20px}
+.chevron{font-size:11px;color:var(--ink3);transition:.2s;flex-shrink:0;margin-left:4px}
+.obj-wrap.open .chevron{transform:rotate(180deg)}
+.obj-body{display:none;border-top:1.5px solid}
+.obj-wrap.open .obj-body{display:block}
+
+/* ── CHAMPS DANS LA CARTE ── */
+.field-block{padding:14px 16px;border-bottom:1px solid var(--line)}
+.field-block:last-child{border-bottom:none}
+.field-label{font-size:10px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.field-ta{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;color:var(--ink);resize:vertical;min-height:68px;transition:border-color .15s;background:var(--surface);line-height:1.5}
+.field-ta:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.field-row{display:grid;grid-template-columns:1fr 150px;gap:10px}
+.field-in{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;color:var(--ink);transition:border-color .15s;background:var(--surface)}
+.field-in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+
+/* ── PERF PILLS ── */
+.perf-label{font-size:10px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.perf-row{display:flex;gap:6px;flex-wrap:wrap}
+.perf-pill{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:.12s;white-space:nowrap;font-family:inherit}
+.perf-pill:hover{opacity:.82}
+.perf-pill.on{box-shadow:0 0 0 3px rgba(0,0,0,.12)}
+
+/* ── MANAGER BLOCK ── */
+.mgr-block{background:linear-gradient(160deg,#F8FAFF,#F0F4FF);padding:14px 16px;border-top:1.5px dashed var(--line2)}
+.mgr-label{font-size:11px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.mgr-label svg{opacity:.8}
+
+/* ── DELETE BTN ── */
+.del-btn{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:13px;padding:2px 5px;border-radius:5px;transition:.1s;flex-shrink:0}
+.del-btn:hover{color:var(--red);background:var(--red-dim)}
+
+/* ── NOTES FINALES ── */
+.notes-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rmd);padding:18px 20px;margin-bottom:32px;box-shadow:var(--sh)}
+
+/* ── EXPORT BAR ── */
+.export-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:100}
+.export-info{font-size:12px;color:var(--ink3)}
+.export-info strong{color:var(--ink);font-weight:700}
+.btn-export{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.btn-export:hover{background:#1D4ED8;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.btn-export:active{transform:scale(.98)}
+
+
+/* ── BOUTON LIEN ── */
+.btn-link{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--surface);color:var(--ink2);border:1.5px solid var(--line2);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.btn-link:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
+.btn-link.copied{border-color:var(--green);color:var(--green);background:var(--green-dim)}
+
+/* ── PRINT / PDF ── */
+@media print{
+  .export-bar,.mood-btn:not(.sel),.del-btn,.section-add{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- En-tête document -->
+  <div class="doc-header">
+    <div class="doc-brand">
+      <div class="doc-title">Entretien de développement</div>
+      <div class="doc-sub">Alpineo Consulting · HR Ops Specialist Track</div>
+    </div>
+    <div class="doc-meta">
+      <div class="meta-field"><label class="meta-label">Collaboratrice</label><input class="meta-input" id="fCollab" value="Lou"/></div>
+      <div class="meta-field"><label class="meta-label">Manager</label><input class="meta-input" id="fManager" value="Alexandre DUPRAZ"/></div>
+      <div class="meta-field"><label class="meta-label">Trimestre</label>
+        <select class="meta-input" id="fTrim">
+          <option>T1 — Sept. 2026</option><option>T2 — Jan. 2027</option>
+          <option>T3 — Avr. 2027</option><option>T4 — Juil. 2027</option>
+        </select>
+      </div>
+      <div class="meta-field"><label class="meta-label">Date</label><input type="date" class="meta-input" id="fDate"/></div>
+    </div>
+  </div>
+
+  <!-- Météo du trimestre -->
+  <div class="meteo-card">
+    <div class="meteo-title">🌤 Météo du trimestre</div>
+    <div class="mood-grid" id="moodGrid"></div>
+    <textarea class="meteo-textarea" id="fMeteoDetail" placeholder="Comment s'est passé ce trimestre ? Contexte, ressenti général, événements marquants…"></textarea>
+  </div>
+
+  <!-- Sections objectifs -->
+  <div id="sectionsRoot"></div>
+
+  <!-- Notes finales -->
+  <div class="notes-card">
+    <div class="meteo-title">📝 Notes générales</div>
+    <textarea class="meteo-textarea" id="fNotes" placeholder="Points abordés en dehors des objectifs, observations libres, suites à donner…" style="min-height:100px;margin-top:10px"></textarea>
+  </div>
+
+</div>
+
+<!-- Barre d'export fixe -->
+<div class="export-bar">
+  <button class="btn-link" onclick="copyLink()" id="btnLink">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a3 3 0 014.24 0l1.42 1.42a3 3 0 01-4.24 4.24l-.71-.71"/><path d="M10 7a3 3 0 00-4.24 0L4.34 8.42a3 3 0 004.24 4.24l.71-.71"/></svg>
+    Copier le lien de sauvegarde
+  </button>
+  <button class="btn-export" onclick="exportPDF()">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h12M8 2v8M5 8l3 3 3-3"/></svg>
+    Exporter en PDF
+  </button>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// CONSTANTES
+// ═══════════════════════════════════
+
+const MOODS=[
+  {e:'⛈',l:'Très difficile'},{e:'🌧',l:'Difficile'},{e:'⛅',l:'Correct'},
+  {e:'☀️',l:'Bon'},{e:'🌟',l:'Excellent'},
+];
+
+const PERFS=[
+  {v:'insuf',   s:'Insuffisant',      c:'#DC2626',bg:'#FEF2F2'},
+  {v:'travail', s:'À travailler',     c:'#D97706',bg:'#FFFBEB'},
+  {v:'bonne',   s:'Bonne',            c:'#059669',bg:'#ECFDF5'},
+  {v:'excep',   s:'Exceptionnelle',   c:'#7C3AED',bg:'#F5F3FF'},
+];
+
+const STATUS=[
+  {v:'nouveau',     l:'🆕 Nouveau',       c:'#2563EB',bg:'#EFF6FF'},
+  {v:'en-cours',    l:'🔄 En cours',      c:'#C2410C',bg:'#FFF7ED'},
+  {v:'atteint',     l:'✅ Atteint',       c:'#059669',bg:'#ECFDF5'},
+  {v:'partiel',     l:'⚠️ Partiel',      c:'#D97706',bg:'#FFFBEB'},
+  {v:'non-atteint', l:'❌ Non atteint',  c:'#DC2626',bg:'#FEF2F2'},
+];
+
+const SECS=[
+  {k:'hard',icon:'🎯',title:'Hard Skills',    hint:'Compétences techniques',  c:'#2563EB',bg:'#EFF6FF',bd:'#BFDBFE'},
+  {k:'soft',icon:'💡',title:'Soft Skills',    hint:'Posture & autonomie',      c:'#059669',bg:'#ECFDF5',bd:'#A7F3D0'},
+  {k:'next',icon:'📋',title:'Prochain trimestre',hint:'Nouveaux objectifs',   c:'#7C3AED',bg:'#F5F3FF',bd:'#C4B5FD'},
+];
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+
+let mood = '';
+let objs = [
+  {id:1,s:'hard',title:'Comprendre les mécanismes de la paie Silae',cat:'France',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:2,s:'hard',title:'Maîtriser un cycle FIDEV en autonomie',cat:'Suisse',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:3,s:'hard',title:'Réaliser 3 déclarations SUVA / FER seule',cat:'Suisse',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:4,s:'hard',title:'Comprendre la Syntec IDCC 1486',cat:'France',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:5,s:'soft',title:'Conduire 5 points RH consultants sans manager',cat:'Relation',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:6,s:'soft',title:'Prendre en charge 2 dossiers complexes de A à Z',cat:'Ownership',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+  {id:7,s:'next',title:'Nouvel objectif',cat:'',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''},
+];
+
+// ═══════════════════════════════════
+// MÉTÉO
+// ═══════════════════════════════════
+function renderMoods(){
+  document.getElementById('moodGrid').innerHTML = MOODS.map(m=>
+    `<button class="mood-btn${mood===m.e?' sel':''}" onclick="setMood('${m.e}')">
+      <span class="mood-emoji">${m.e}</span>
+      <span class="mood-label">${m.l}</span>
+    </button>`
+  ).join('');
+}
+function setMood(e){ mood = mood===e ? '' : e; renderMoods(); save(); }
+
+// ═══════════════════════════════════
+// OBJECTIFS
+// ═══════════════════════════════════
+function ppRow(id, field, cur){
+  return PERFS.map(p=>
+    `<span class="perf-pill${cur===p.v?' on':''}" data-id="${id}" data-field="${field}" data-val="${p.v}"
+      style="background:${p.bg};color:${p.c}${cur===p.v?';border-color:'+p.c+';box-shadow:0 0 0 3px '+p.c+'22':''}">
+      ${p.s}</span>`
+  ).join('');
+}
+
+function statusStyle(v){
+  const s=STATUS.find(x=>x.v===v)||STATUS[0];
+  return `background:${s.bg};color:${s.c}`;
+}
+
+function renderObjs(){
+  const root = document.getElementById('sectionsRoot');
+  root.innerHTML = '';
+
+  SECS.forEach(sec=>{
+    const group = objs.filter(o=>o.s===sec.k);
+    const isNext = sec.k==='next';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'section';
+    wrap.dataset.sec = sec.k;
+
+    // Section header
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `
+      <span class="section-icon">${sec.icon}</span>
+      <span class="section-title" style="color:${sec.c}">${sec.title}</span>
+      <span class="section-count">${group.length}</span>
+      <button class="section-add" onclick="addObj('${sec.k}')">+ Ajouter</button>`;
+    wrap.appendChild(hdr);
+
+    // Cards
+    group.forEach((o,i)=>{
+      const card = document.createElement('div');
+      card.className = 'obj-wrap open';
+      card.id = 'o'+o.id;
+      card.style.cssText = `border-color:${sec.bd}`;
+
+      const st = STATUS.find(x=>x.v===o.status)||STATUS[0];
+
+      card.innerHTML = `
+        <div class="obj-head" style="background:${sec.bg}33" onclick="tog(${o.id})">
+          <div class="obj-num" style="background:${sec.c}">${i+1}</div>
+          <input class="obj-title-inp" data-id="${o.id}" data-f="title"
+            value="${esc(o.title)}" oninput="upd(${o.id},'title',this.value)"
+            onclick="event.stopPropagation()"/>
+          ${o.cat?`<span class="cat-badge" style="background:${sec.bg};color:${sec.c};border-color:${sec.bd}">${esc(o.cat)}</span>`:''}
+          <select class="status-sel" style="${statusStyle(o.status)}" onchange="updSt(${o.id},this.value)" onclick="event.stopPropagation()">
+            ${STATUS.map(s=>`<option value="${s.v}" ${o.status===s.v?'selected':''}>${s.l}</option>`).join('')}
+          </select>
+          <button class="del-btn" onclick="event.stopPropagation();delObj(${o.id})" title="Supprimer">✕</button>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="obj-body" style="border-color:${sec.bd}">
+          ${!isNext?`
+          <div class="field-block">
+            <div class="field-label">👤 Auto-évaluation Lou</div>
+            <div class="perf-label">Performance</div>
+            <div class="perf-row" data-pp="${o.id}-perf">${ppRow(o.id,'perf',o.perf)}</div>
+          </div>
+          <div class="field-block">
+            <div class="field-label" style="color:#059669">✅ Ce qui est bien</div>
+            <textarea class="field-ta" data-id="${o.id}" data-f="bien"
+              placeholder="Réussites, progrès, points positifs…"
+              oninput="upd(${o.id},'bien',this.value)">${esc(o.bien)}</textarea>
+          </div>
+          <div class="field-block">
+            <div class="field-label" style="color:#D97706">🔧 Ce qui est à améliorer</div>
+            <textarea class="field-ta" data-id="${o.id}" data-f="amel"
+              placeholder="Axes de progression, points de vigilance…"
+              oninput="upd(${o.id},'amel',this.value)">${esc(o.amel)}</textarea>
+          </div>
+          <div class="mgr-block">
+            <div class="mgr-label">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+              Retour manager
+            </div>
+            <div class="perf-label">Performance (évaluation manager)</div>
+            <div class="perf-row" data-pp="${o.id}-perfM" style="margin-bottom:10px">${ppRow(o.id,'perfM',o.perfM)}</div>
+            <textarea class="field-ta" data-id="${o.id}" data-f="commentM"
+              placeholder="Observations, encouragements, points à travailler…"
+              oninput="upd(${o.id},'commentM',this.value)">${esc(o.commentM)}</textarea>
+          </div>`:''
+          }
+          <div class="field-block">
+            <div class="field-label">🎯 ${isNext?'Objectif & deadline':'Objectif renouvelé & deadline'}</div>
+            <div class="field-row">
+              <input class="field-in" data-id="${o.id}" data-f="nextObj"
+                placeholder="${isNext?'Formuler le nouvel objectif…':'Reformuler pour la prochaine période…'}"
+                value="${esc(o.nextObj)}" oninput="upd(${o.id},'nextObj',this.value)"/>
+              <input type="date" class="field-in" data-id="${o.id}" data-f="deadline"
+                value="${o.deadline||''}" oninput="upd(${o.id},'deadline',this.value)"/>
+            </div>
+          </div>
+        </div>`;
+      wrap.appendChild(card);
+    });
+
+    root.appendChild(wrap);
+  });
+
+  // Délégation perf pills
+  document.querySelectorAll('.perf-pill').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const id=parseInt(el.dataset.id), field=el.dataset.field, val=el.dataset.val;
+      const o=objs.find(x=>x.id===id);
+      if(!o) return;
+      o[field] = o[field]===val ? '' : val;
+      document.querySelectorAll(`[data-pp="${id}-${field}"]`).forEach(c=>{ c.innerHTML=ppRow(id,field,o[field]); });
+      // Re-attach listeners
+      document.querySelectorAll('.perf-pill').forEach(p=>p.addEventListener('click',arguments.callee));
+      save();
+    });
+  });
+}
+
+function tog(id){ document.getElementById('o'+id)?.classList.toggle('open'); }
+function upd(id,f,v){ const o=objs.find(x=>x.id===id); if(o) o[f]=v; dSave(); }
+function updSt(id,v){ const o=objs.find(x=>x.id===id); if(o){ o.status=v; const sel=document.querySelector(`#o${id} .status-sel`); if(sel) sel.style.cssText=statusStyle(v); } dSave(); }
+function addObj(sec){
+  const id=Date.now();
+  objs.push({id,s:sec,title:'Nouvel objectif',cat:'',status:'nouveau',perf:'',bien:'',amel:'',perfM:'',commentM:'',nextObj:'',deadline:''});
+  renderObjs();
+  setTimeout(()=>document.getElementById('o'+id)?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+function delObj(id){
+  if(!confirm('Supprimer cet objectif ?')) return;
+  objs=objs.filter(x=>x.id!==id); renderObjs();
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════
+// STATE SYNC
+// ═══════════════════════════════════
+function syncDOM(){
+  document.querySelectorAll('[data-id][data-f]').forEach(el=>{
+    const o=objs.find(x=>x.id===parseInt(el.dataset.id));
+    if(o) o[el.dataset.f]=el.value;
+  });
+}
+function getSnap(){
+  return {
+    v:2,
+    collab:   document.getElementById('fCollab').value,
+    manager:  document.getElementById('fManager').value,
+    trim:     document.getElementById('fTrim').value,
+    date:     document.getElementById('fDate').value,
+    meteoDetail: document.getElementById('fMeteoDetail').value,
+    notes:    document.getElementById('fNotes').value,
+    mood, objs,
+  };
+}
+function setSnap(s){
+  if(!s) return;
+  const g=(id,v)=>{ const e=document.getElementById(id); if(e&&v!==undefined) e.value=v; };
+  g('fCollab',s.collab); g('fManager',s.manager); g('fTrim',s.trim); g('fDate',s.date);
+  g('fMeteoDetail',s.meteoDetail); g('fNotes',s.notes);
+  if(s.mood !== undefined) mood=s.mood;
+  if(s.objs) objs=s.objs;
+}
+
+// ── Sauvegarde dans l'URL (partage / cross-device) ──
+function snapToURL(){
+  syncDOM();
+  try{
+    const json = JSON.stringify(getSnap());
+    // encodeURIComponent gère l'UTF-8, btoa encode en base64
+    const encoded = btoa(encodeURIComponent(json));
+    return window.location.origin + window.location.pathname + '#' + encoded;
+  }catch(e){ return null; }
+}
+function loadFromURL(){
+  const hash = window.location.hash.slice(1);
+  if(!hash) return false;
+  try{
+    const json = decodeURIComponent(atob(hash));
+    const state = JSON.parse(json);
+    setSnap(state);
+    return true;
+  }catch(e){ return false; }
+}
+
+async function copyLink(){
+  syncDOM();
+  const url = snapToURL();
+  if(!url){ alert('Erreur lors de la génération du lien.'); return; }
+
+  const btn = document.getElementById('btnLink');
+  try{
+    await navigator.clipboard.writeText(url);
+    // Mettre à jour l'URL du navigateur (sans recharger)
+    history.replaceState(null,'', '#' + btoa(encodeURIComponent(JSON.stringify(getSnap()))));
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8l4 4 6-6"/></svg> Lien copié !`;
+    setTimeout(()=>{
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a3 3 0 014.24 0l1.42 1.42a3 3 0 01-4.24 4.24l-.71-.71"/><path d="M10 7a3 3 0 00-4.24 0L4.34 8.42a3 3 0 004.24 4.24l.71-.71"/></svg> Copier le lien de sauvegarde`;
+    }, 2500);
+  }catch(e){
+    // Fallback si clipboard non disponible
+    prompt('Copie ce lien et envoie-le :', url);
+  }
+}
+
+// ── Auto-save dans l'URL à chaque modification (debounce 1.5s) ──
+let sT;
+function dSave(){ clearTimeout(sT); sT=setTimeout(autoSaveURL, 1500); }
+function autoSaveURL(){
+  syncDOM();
+  try{
+    const encoded = btoa(encodeURIComponent(JSON.stringify(getSnap())));
+    history.replaceState(null,'', '#' + encoded);
+  }catch(e){}
+}
+document.addEventListener('input', dSave);
+document.addEventListener('change', dSave);
+
+// ═══════════════════════════════════
+// EXPORT PDF — nouvelle fenêtre
+// ═══════════════════════════════════
+function formatDate(d){ return d?new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}):''; }
+function eVal(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function perfName(v){ const p=PERFS.find(x=>x.v===v); return p?`<span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:9pt;font-weight:700;background:${p.bg};color:${p.c}">${p.s}</span>`:'<span style="color:#A1A1AA;font-style:italic;font-size:9pt">—</span>'; }
+function stName(v){ const s=STATUS.find(x=>x.v===v); return s?`<span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:9pt;font-weight:700;background:${s.bg};color:${s.c}">${s.l}</span>`:''; }
+
+function exportPDF(){
+  syncDOM();
+  const s=getSnap();
+  const moodObj=MOODS.find(x=>x.e===s.mood);
+
+  // ── Styles print document ──
+  const css=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;font-size:10pt;color:#18181B;background:#fff;line-height:1.5}
+    @page{size:A4 portrait;margin:14mm 16mm}
+    .pb{page-break-before:always}
+
+    /* Header */
+    .dh{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12pt;border-bottom:2.5pt solid #2563EB;margin-bottom:18pt}
+    .dh-t{font-size:18pt;font-weight:800;color:#18181B;letter-spacing:-.02em}
+    .dh-s{font-size:9pt;color:#A1A1AA;margin-top:2pt}
+    .dh-m{text-align:right;font-size:9pt;color:#52525B}
+    .dh-n{font-size:12pt;font-weight:700;color:#18181B}
+    .meta-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10pt;margin-bottom:14pt}
+    .mc{display:flex;flex-direction:column;gap:2pt}
+    .mk{font-size:8pt;font-weight:700;color:#A1A1AA;text-transform:uppercase;letter-spacing:.07em}
+    .mv{font-size:10pt;font-weight:600;color:#18181B}
+
+    /* Météo */
+    .meteo{background:#F0F9FF;border:1pt solid #BAE6FD;border-radius:8pt;padding:12pt;margin-bottom:14pt;break-inside:avoid}
+    .block-title{font-size:11pt;font-weight:800;color:#18181B;margin-bottom:8pt}
+    .mood-line{font-size:14pt;margin-bottom:5pt}
+    .mood-txt{font-size:10pt;color:#52525B;white-space:pre-wrap}
+
+    /* Section */
+    .sec-hd{display:flex;align-items:center;gap:7pt;padding:7pt 10pt;border-radius:6pt 6pt 0 0;margin-top:12pt}
+    .sec-icon{font-size:13pt}
+    .sec-title{font-size:11pt;font-weight:800}
+    .sec-wrap{border:1pt solid;border-top:none;border-radius:0 0 6pt 6pt;overflow:hidden;margin-bottom:2pt}
+
+    /* Obj card */
+    .oc{border-top:1pt solid #E4E4E7;break-inside:avoid}
+    .oc:first-child{border-top:none}
+    .oh{display:flex;align-items:center;gap:8pt;padding:9pt 12pt}
+    .on{width:20pt;height:20pt;border-radius:50%;color:#fff;font-size:8pt;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-align:center;line-height:20pt}
+    .ot{font-size:10.5pt;font-weight:700;flex:1;color:#18181B}
+    .cb{font-size:8pt;font-weight:700;padding:1.5pt 7pt;border-radius:20pt;border:1pt solid}
+    .ob{padding:10pt 12pt;display:flex;flex-direction:column;gap:9pt}
+    .fl{font-size:8pt;font-weight:800;color:#A1A1AA;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4pt}
+    .fv{font-size:10pt;color:#18181B;white-space:pre-wrap}
+    .fv-empty{color:#D4D4D8;font-style:italic;font-size:9pt}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
+    .mgr{background:linear-gradient(135deg,#F8FAFF,#EEF2FF);border-top:1.5pt dashed #C7D2FE;padding:10pt 12pt}
+    .mgr-lbl{font-size:8pt;font-weight:800;color:#2563EB;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8pt}
+    .next-row{display:flex;align-items:baseline;gap:10pt}
+    .deadline{font-size:8.5pt;color:#52525B;white-space:nowrap;font-weight:600}
+
+    /* Notes */
+    .notes{background:#FAFAFA;border:1pt solid #E4E4E7;border-radius:8pt;padding:12pt;margin-top:14pt;break-inside:avoid}
+  `;
+
+  // ── Build HTML sections ──
+  let sectionsHtml='';
+  SECS.forEach(sec=>{
+    const group=objs.filter(o=>o.s===sec.k);
+    if(!group.length) return;
+    const isNext=sec.k==='next';
+    sectionsHtml+=`<div class="sec-hd" style="background:${sec.bg};border:1pt solid ${sec.bd}">
+      <span class="sec-icon">${sec.icon}</span>
+      <span class="sec-title" style="color:${sec.c}">${sec.title}</span>
+    </div>
+    <div class="sec-wrap" style="border-color:${sec.bd}">`;
+    group.forEach((o,i)=>{
+      const st=STATUS.find(x=>x.v===o.status)||STATUS[0];
+      sectionsHtml+=`<div class="oc">
+        <div class="oh" style="background:${sec.bg}44">
+          <div class="on" style="background:${sec.c}">${i+1}</div>
+          <div class="ot">${eVal(o.title)}</div>
+          ${o.cat?`<span class="cb" style="background:${sec.bg};color:${sec.c};border-color:${sec.bd}">${eVal(o.cat)}</span>`:''}
+          ${stName(o.status)}
+        </div>
+        <div class="ob">`;
+
+      if(!isNext){
+        const hasLouData=o.perf||o.bien||o.amel;
+        const hasMgrData=o.perfM||o.commentM;
+        if(hasLouData||hasMgrData){
+          sectionsHtml+=`<div class="row2">
+            <div><div class="fl">Performance Lou</div>${perfName(o.perf)}</div>
+            <div><div class="fl">Performance manager</div>${perfName(o.perfM)}</div>
+          </div>`;
+        }
+        if(o.bien||o.amel){
+          sectionsHtml+=`<div class="row2">
+            <div><div class="fl">✅ Ce qui est bien</div>${o.bien?`<div class="fv">${eVal(o.bien)}</div>`:`<div class="fv-empty">Non renseigné</div>`}</div>
+            <div><div class="fl">🔧 À améliorer</div>${o.amel?`<div class="fv">${eVal(o.amel)}</div>`:`<div class="fv-empty">Non renseigné</div>`}</div>
+          </div>`;
+        }
+        if(hasMgrData){
+          sectionsHtml+=`<div class="mgr">
+            <div class="mgr-lbl">👔 Retour manager</div>
+            ${o.commentM?`<div class="fv">${eVal(o.commentM)}</div>`:`<div class="fv-empty">Non renseigné</div>`}
+          </div>`;
+        }
+      }
+
+      if(o.nextObj||o.deadline){
+        sectionsHtml+=`<div><div class="fl">🎯 ${isNext?'Objectif & deadline':'Objectif renouvelé & deadline'}</div>
+          <div class="next-row">
+            <div class="fv">${o.nextObj?eVal(o.nextObj):`<span class="fv-empty">Non renseigné</span>`}</div>
+            ${o.deadline?`<div class="deadline">→ ${formatDate(o.deadline)}</div>`:''}
+          </div>
+        </div>`;
+      }
+
+      sectionsHtml+=`</div></div>`;
+    });
+    sectionsHtml+=`</div>`;
+  });
+
+  // ── Full document ──
+  const html=`<!DOCTYPE html><html lang="fr"><head>
+    <meta charset="UTF-8">
+    <title>Entretien ${eVal(s.collab)} — ${eVal(s.trim)}</title>
+    <style>${css}</style>
+  </head><body>
+    <div class="dh">
+      <div>
+        <div class="dh-t">Entretien de développement</div>
+        <div class="dh-s">Alpineo Consulting · HR Ops Specialist Track</div>
+      </div>
+      <div class="dh-m">
+        <div class="dh-n">${eVal(s.collab)}</div>
+        <div>${eVal(s.trim)}${s.date?' · '+formatDate(s.date):''}</div>
+        <div style="margin-top:2pt">Manager : ${eVal(s.manager)}</div>
+      </div>
+    </div>
+
+    ${moodObj||s.meteoDetail?`<div class="meteo">
+      <div class="block-title">🌤 Météo du trimestre</div>
+      ${moodObj?`<div class="mood-line">${moodObj.e} <strong>${moodObj.l}</strong></div>`:''}
+      ${s.meteoDetail?`<div class="mood-txt">${eVal(s.meteoDetail)}</div>`:''}
+    </div>`:''}
+
+    ${sectionsHtml}
+
+    ${s.notes?`<div class="notes">
+      <div class="block-title">📝 Notes générales</div>
+      <div style="font-size:10pt;color:#52525B;white-space:pre-wrap;margin-top:6pt">${eVal(s.notes)}</div>
+    </div>`:''}
+
+    <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400));<\/script>
+  </body></html>`;
+
+  const win=window.open('','_blank');
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+// Priorité : URL hash > localStorage > défauts
+const hadURL = loadFromURL();
+if(!hadURL){
+  // Fallback localStorage pour compatibilité
+  try{
+    const raw=localStorage.getItem('edd-q');
+    if(raw){ setSnap(JSON.parse(raw)); }
+    else{ document.getElementById('fDate').value=new Date().toISOString().split('T')[0]; }
+  }catch(e){ document.getElementById('fDate').value=new Date().toISOString().split('T')[0]; }
+}
+renderMoods();
+renderObjs();
+</script>
+</body>
+</html>
